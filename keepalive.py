@@ -1,4 +1,4 @@
-import os, json, urllib.request, urllib.parse, hmac, hashlib, base64, uuid, datetime
+import os, json, urllib.request, urllib.parse, urllib.error, hmac, hashlib, base64, uuid, datetime
 AK=os.environ['ALIYUN_ACCESS_KEY_ID']; SK=os.environ['ALIYUN_ACCESS_KEY_SECRET']
 REGION='ap-northeast-1'; INSTANCE='i-6we4s32x1wl4wip6lggk'; LIMIT_GB=180
 def call(host, action, params):
@@ -7,7 +7,10 @@ def call(host, action, params):
     sts='GET&%2F&'+urllib.parse.quote(qs,safe='')
     sig=base64.b64encode(hmac.new((SK+'&').encode(),sts.encode(),hashlib.sha1).digest()).decode()
     url=f"https://{host}/?{qs}&Signature={urllib.parse.quote(sig,safe='')}"
-    with urllib.request.urlopen(url,timeout=30) as r: return json.load(r)
+    try:
+        with urllib.request.urlopen(url,timeout=30) as r: return json.load(r)
+    except urllib.error.HTTPError as e:
+        print('HTTPError',e.code,e.read().decode()); raise
 d=call('cdt.aliyuncs.com','ListCdtInternetTraffic',{})
 print('CDT:',json.dumps(d)[:1000])
 total=sum(i.get('Traffic',0) for i in d.get('TrafficDetails',[]))
