@@ -96,7 +96,7 @@ def main():
     if warn: lines[0] = '⚠️ ' + lines[0]
     if TEST: lines[0] = '[TEST] ' + lines[0]
     text = '\n'.join(lines)
-    if DRY or os.environ.get('REPORT_PRINT')=='1': print(text)
+    if os.environ.get('REPORT_PRINT')=='1': print(text)
     else: print('report built, warn=', warn)
     if DRY: return
     token = os.environ.get('TG_BOT_TOKEN')
