@@ -37,6 +37,7 @@ jobs:
         env:
           ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_REPORT_AK_ID }}
           ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_REPORT_AK_SECRET }}
+          ECS_INSTANCE_ID: ${{ secrets.ECS_INSTANCE_ID }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
         run: |
