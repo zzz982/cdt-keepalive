@@ -3,14 +3,15 @@
 import argparse, base64, datetime, hashlib, hmac, json, os, sys
 import urllib.parse, urllib.request, uuid
 
-AK = os.environ.get('ALIYUN_ACCESS_KEY_ID', '')
-SK = os.environ.get('ALIYUN_ACCESS_KEY_SECRET', '')
-TG_TOKEN = os.environ.get('TG_BOT_TOKEN', '')
-TG_CHAT = os.environ.get('TG_CHAT_ID', '')
+AK = ''
+SK = ''
+TG_TOKEN = ''
+TG_CHAT = ''
 INSTANCE_ID = 'i-6we4s32x1wl4wip6lggk'
 REGION = 'ap-northeast-1'
 FREE_GB = 200
 KEEPALIVE_GB = 180
+WARN_GB = 170
 
 
 def pct(s):
@@ -69,6 +70,8 @@ def section_cdt():
     gb = total / (1024 ** 3)
     lines.append(f'已用流量: {gb:.2f} GB (Traffic 明细 {count} 条)')
     lines.append(f'免费额度: {FREE_GB} GB，保活阈值: {KEEPALIVE_GB} GB')
+    if gb >= WARN_GB:
+        lines.append(f'⚠️ CDT流量已达 {gb:.2f} GB (>= {WARN_GB} GB 警告线)')
     if gb < KEEPALIVE_GB:
         lines.append(f'⚠️ 未达保活阈值，还差 {KEEPALIVE_GB - gb:.2f} GB')
     elif gb < FREE_GB:
@@ -80,15 +83,17 @@ def section_cdt():
 
 def section_balance():
     lines = ['【账户余额】']
-    data = api('business.aliyuncs.com', '2017-12-14', {'Action': 'QueryAccountBalance'})
+    data = api('business.ap-southeast-1.aliyuncs.com', '2017-12-14', {'Action': 'QueryAccountBalance'})
     body = data.get('Data') or data
     if not isinstance(body, dict):
         raise RuntimeError(str(data)[:300])
     shown = False
-    for key in ('AvailableBalance', 'AvailableCashAmount', 'CreditBalance', 'AvailableCreditAmount', 'Balance', 'CashAmount'):
+    for key in ('AvailableAmount', 'AvailableBalance', 'AvailableCashAmount', 'CreditBalance', 'AvailableCreditAmount', 'Balance', 'CashAmount'):
         if key in body and body[key] not in (None, ''):
             lines.append(f'{key}: {fmt_amount(body[key])}')
             shown = True
+            if key == 'AvailableAmount':
+                break
     if not shown:
         for k, v in body.items():
             if any(s in k for s in ('Balance', 'Amount', 'Cash', 'Credit')):
@@ -103,7 +108,7 @@ def section_bill():
     lines = ['【昨日费用】']
     yesterday = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
     billing_cycle = yesterday[:7]
-    data = api('business.aliyuncs.com', '2017-12-14', {'Action': 'QueryBill', 'BillingCycle': billing_cycle, 'Granularity': 'DAILY', 'IsGroupByService': 'false'})
+    data = api('business.ap-southeast-1.aliyuncs.com', '2017-12-14', {'Action': 'QueryBill', 'BillingCycle': billing_cycle, 'BillingDate': yesterday, 'Granularity': 'DAILY', 'IsGroupByService': 'false'})
     items = []
     body = data.get('Data') or {}
     if isinstance(body, dict):
@@ -175,6 +180,11 @@ def send_telegram(text):
 
 
 def main():
+    global AK, SK, TG_TOKEN, TG_CHAT
+    AK = os.environ.get('ALIYUN_ACCESS_KEY_ID', '')
+    SK = os.environ.get('ALIYUN_ACCESS_KEY_SECRET', '')
+    TG_TOKEN = os.environ.get('TG_BOT_TOKEN', '')
+    TG_CHAT = os.environ.get('TG_CHAT_ID', '')
     ap = argparse.ArgumentParser(description='阿里云日报')
     ap.add_argument('--dry-run', action='store_true', help='只打印不发送')
     ap.add_argument('--test', action='store_true', help='带 [TEST] 前缀发送 Telegram')
