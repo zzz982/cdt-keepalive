@@ -47,6 +47,9 @@ jobs:
             python daily_report.py --dry-run
           elif [ "$MODE" = "test" ]; then
             python daily_report.py --test
-          else
-            python daily_report.py
-          fi
+         elif [ -z "$MODE" ] || [ "$MODE" = "send" ]; then
+         python daily_report.py
+         else
+         echo "ERROR: unknown MODE '$MODE'" >&2
+        exit 1
+        fi
