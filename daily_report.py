@@ -9,7 +9,7 @@ import os, sys, json, urllib.request, urllib.parse, urllib.error
 import hmac, hashlib, base64, uuid, datetime
 
 REGION = 'ap-northeast-1'
-INSTANCE = 'i-6we4s32x1wl4wip6lggk'
+INSTANCE = os.environ.get('ECS_INSTANCE_ID', '')
 FREE_GB, KEEPALIVE_GB = 200, 180
 DRY = '--dry-run' in sys.argv
 TEST = '--test' in sys.argv
