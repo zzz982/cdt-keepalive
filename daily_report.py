@@ -63,7 +63,7 @@ def main():
         avail = money(data.get('AvailableAmount', 0))
         currency = data.get('Currency', '')
         lines.append(f"💰 账户余额: {avail:.2f} {currency}")
-        if avail < (10 if currency == 'USD' else 50): warn = True
+        if avail < 0: warn = True  # pay-as-you-go card, 0 balance is normal
     except Exception as e:
         lines.append(f"💰 账户余额: 查询失败 ({type(e).__name__})"); warn = True
     try:
