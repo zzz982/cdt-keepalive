@@ -1,0 +1,52 @@
+name: Daily Report
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '运行模式'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options:
+          - dry-run
+          - test
+          - send
+  # schedule 已注释禁用，启用时去掉下面两行注释
+  # schedule:
+  #   - cron: '0 13 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-report
+  cancel-in-progress: false
+
+jobs:
+  daily-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run daily report
+        env:
+          ALIYUN_ACCESS_KEY_ID: ${{ secrets.ALIYUN_REPORT_AK_ID }}
+          ALIYUN_ACCESS_KEY_SECRET: ${{ secrets.ALIYUN_REPORT_AK_SECRET }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          MODE="${{ inputs.mode }}"
+          echo "mode=$MODE"
+          if [ "$MODE" = "dry-run" ]; then
+            python daily_report.py --dry-run
+          elif [ "$MODE" = "test" ]; then
+            python daily_report.py --test
+          else
+            python daily_report.py
+          fi
