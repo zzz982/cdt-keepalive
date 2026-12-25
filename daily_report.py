@@ -35,7 +35,7 @@ def call(host, version, action, params=None):
         with urllib.request.urlopen(url, timeout=30) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        print(f'HTTPError {e.code} action={action}:', e.read().decode())
+        print(f'HTTPError {e.code} action={action}')
         raise
 
 def main():
