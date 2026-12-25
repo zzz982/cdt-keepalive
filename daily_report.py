@@ -9,7 +9,8 @@ import os, sys, json, urllib.request, urllib.parse, urllib.error
 import hmac, hashlib, base64, uuid, datetime
 
 REGION = 'ap-northeast-1'
-INSTANCE = os.environ.get('ECS_INSTANCE_ID', '')
+INSTANCE = os.environ.get('ECS_INSTANCE_ID','').strip()
+if not INSTANCE: raise SystemExit('ERROR: ECS_INSTANCE_ID not set')
 FREE_GB, KEEPALIVE_GB = 200, 180
 DRY = '--dry-run' in sys.argv
 TEST = '--test' in sys.argv
