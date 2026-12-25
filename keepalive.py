@@ -10,14 +10,17 @@ def call(host, action, params):
     try:
         with urllib.request.urlopen(url,timeout=30) as r: return json.load(r)
     except urllib.error.HTTPError as e:
-        print('HTTPError',e.code,e.read().decode()); raise
+        print('HTTPError',e.code); raise
 d=call('cdt.aliyuncs.com','ListCdtInternetTraffic',{})
-print('CDT:',json.dumps(d)[:1000])
 total=sum(i.get('Traffic',0) for i in d.get('TrafficDetails',[]))
-gb=total/1024**3; print(f'Traffic GB: {gb:.2f}')
+gb=total/1024**3
+over_limit=gb>=LIMIT_GB
+print('over_limit:', over_limit)
 s=call(f'ecs.{REGION}.aliyuncs.com','DescribeInstances',{'RegionId':REGION,'InstanceIds':json.dumps([INSTANCE])})
 inst=s['Instances']['Instance'][0]; print('Status:',inst['Status'])
 if gb>=LIMIT_GB and inst['Status']=='Running':
-    print(call(f'ecs.{REGION}.aliyuncs.com','StopInstance',{'RegionId':REGION,'InstanceId':INSTANCE}))
+    print('StopInstance')
+    call(f'ecs.{REGION}.aliyuncs.com','StopInstance',{'RegionId':REGION,'InstanceId':INSTANCE})
 elif gb<LIMIT_GB and inst['Status']=='Stopped':
-    print(call(f'ecs.{REGION}.aliyuncs.com','StartInstance',{'RegionId':REGION,'InstanceId':INSTANCE}))
+    print('StartInstance')
+    call(f'ecs.{REGION}.aliyuncs.com','StartInstance',{'RegionId':REGION,'InstanceId':INSTANCE})
