@@ -12,9 +12,8 @@ on:
           - dry-run
           - test
           - send
-  # schedule 已注释禁用，启用时去掉下面两行注释
-  # schedule:
-  #   - cron: '0 13 * * *'
+  schedule:
+    - cron: '0 13 * * *'
 
 permissions:
   contents: read
