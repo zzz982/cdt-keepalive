@@ -79,8 +79,7 @@ def main():
         if DRY:
             mon = call('business.ap-southeast-1.aliyuncs.com', '2017-12-14',
                        'QueryBillOverview', {'BillingCycle': yesterday[:7]})
-            print('QueryBillOverview:', json.dumps(mon, ensure_ascii=False)[:2000])
-            print('QueryBill daily:', json.dumps(daily, ensure_ascii=False)[:2000])
+            print('bill items:', len(items))
     except Exception as e:
         lines.append(f"🧾 昨日费用: 查询失败 ({type(e).__name__})"); warn = True
     try:
@@ -97,7 +96,8 @@ def main():
     if warn: lines[0] = '⚠️ ' + lines[0]
     if TEST: lines[0] = '[TEST] ' + lines[0]
     text = '\n'.join(lines)
-    print(text)
+    if DRY or os.environ.get('REPORT_PRINT')=='1': print(text)
+    else: print('report built, warn=', warn)
     if DRY: return
     token = os.environ.get('TG_BOT_TOKEN')
     chat_id = os.environ.get('TG_CHAT_ID')
@@ -107,7 +107,7 @@ def main():
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage",
         data=body, headers={'Content-Type': 'application/json'})
     with urllib.request.urlopen(req, timeout=30) as r:
-        print(r.read().decode())
+        print('telegram ok:', json.load(r).get('ok'))
 
 if __name__ == '__main__':
     main()
