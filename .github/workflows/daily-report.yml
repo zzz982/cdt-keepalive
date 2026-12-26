@@ -13,7 +13,7 @@ on:
           - test
           - send
   schedule:
-    - cron: '25 16 * * *'
+    - cron: '0 13 * * *'
 
 permissions:
   contents: read
